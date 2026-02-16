@@ -1,11 +1,22 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import HomePage from './HomePage';
 import AddProvider from './AddProvider';
 
 function App() {
-  const [providers, setProviders] = useState([
-    {
+  
+  const [providers, setProviders] = useState([]);
+  useEffect(() => {
+  // Load from localStorage when app starts
+  const savedProviders = localStorage.getItem('providers');
+  
+  if (savedProviders) {
+    // If data exists, use it
+    setProviders(JSON.parse(savedProviders));
+  } else {
+    const defaultProviders = [
+    // If no data, use default providers
+    {  
       id: 1,
       name: "Karim Electricals",
       category: "Electrician",
@@ -45,10 +56,17 @@ function App() {
       priceRange: "৳৳",
       emoji: "❄️"
     }
-  ]);
+  ];
+  setProviders(defaultProviders);
+    localStorage.setItem('providers', JSON.stringify(defaultProviders));
+  }
+  }, []);
 
   const addProvider = (newProvider) => {
+    const updatedProviders = [...providers, newProvider];
     setProviders([...providers, newProvider]);
+     // SAVE to localStorage
+  localStorage.setItem('providers', JSON.stringify(updatedProviders));
   };
 
   return (
