@@ -11,6 +11,16 @@ A local service provider marketplace for Dhaka, Bangladesh. Connect with trusted
 - ✅ Phone number validation
 - 🎨 Modern UI with Tailwind CSS
 
+## 🔒 Planned Security Features
+
+**Authentication & Authorization (Next Phase):**
+- [ ] User registration/login system
+- [ ] Role-based access control (Admin, Provider, Customer)
+- [ ] Providers can manage their own listings
+- [ ] Soft-delete with 30-day recovery period
+- [ ] Admin dashboard for managing all providers
+- [ ] Customer report system with review workflow
+
 ## 🚀 Tech Stack
 
 - **Frontend:** React 18, React Router
@@ -52,10 +62,7 @@ Visit `http://localhost:3000`
 - [ ] localStorage for data persistence
 - [ ] Flask REST API
 - [ ] Database integration
-- [ ]  User authentication (Admin/Provider/Customer roles)
- Provider ownership (providers can edit/delete their own)
- Soft delete with 30-day recovery
- Report system for customers
+- [ ] User authentication
 
 ## 🎓 Academic Context
 

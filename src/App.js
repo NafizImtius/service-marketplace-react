@@ -6,73 +6,51 @@ import AddProvider from './AddProvider';
 function App() {
   
   const [providers, setProviders] = useState([]);
-  useEffect(() => {
-  // Load from localStorage when app starts
-  const savedProviders = localStorage.getItem('providers');
-  
-  if (savedProviders) {
-    // If data exists, use it
-    setProviders(JSON.parse(savedProviders));
-  } else {
-    const defaultProviders = [
-    // If no data, use default providers
-    {  
-      id: 1,
-      name: "Karim Electricals",
-      category: "Electrician",
-      phone: "01712345678",
-      location: "Shyamoli",
-      rating: 4.8,
-      priceRange: "৳৳",
-      emoji: "👨‍🔧"
-    },
-    {
-      id: 2,
-      name: "Rahim Plumbing Services",
-      category: "Plumber",
-      phone: "01798765432",
-      location: "Mohammadpur",
-      rating: 4.5,
-      priceRange: "৳৳",
-      emoji: "🚰"
-    },
-    {
-      id: 3,
-      name: "Shahana Cleaning Co.",
-      category: "Cleaner",
-      phone: "01856781234",
-      location: "Mirpur-10",
-      rating: 5.0,
-      priceRange: "৳৳৳",
-      emoji: "🧹"
-    },
-    {
-      id: 4,
-      name: "Cool Tech AC Service",
-      category: "AC Repair",
-      phone: "01923456789",
-      location: "Gulshan",
-      rating: 4.2,
-      priceRange: "৳৳",
-      emoji: "❄️"
-    }
-  ];
-  setProviders(defaultProviders);
-    localStorage.setItem('providers', JSON.stringify(defaultProviders));
-  }
-  }, []);
+ useEffect(() => {
+  // Fetch providers from Flask API
+  fetch('http://localhost:5000/api/providers')
+    .then(response => response.json())
+    .then(data => {
+      setProviders(data);
+    })
+    .catch(error => {
+      console.error('Error fetching providers:', error);
+      // Fallback to localStorage if API fails
+      const savedProviders = localStorage.getItem('providers');
+      if (savedProviders) {
+        setProviders(JSON.parse(savedProviders));
+      }
+    });
+}, []);
 
   const addProvider = (newProvider) => {
-    const updatedProviders = [...providers, newProvider];
-    setProviders([...providers, newProvider]);
-     // SAVE to localStorage
-  localStorage.setItem('providers', JSON.stringify(updatedProviders));
-  };
+  // POST to Flask API
+  fetch('http://localhost:5000/api/providers', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(newProvider)
+  })
+    .then(response => response.json())
+    .then(data => {
+      // Update local state with new provider
+      setProviders([...providers, data]);
+      
+      // Also save to localStorage as backup
+      const updatedProviders = [...providers, data];
+      localStorage.setItem('providers', JSON.stringify(updatedProviders));
+    })
+    .catch(error => {
+      console.error('Error adding provider:', error);
+      alert('Failed to add provider. Please try again.');
+    });
+};
 
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<HomePage providers={providers} />} />
+        <Route path="/" element={<HomePage providers={providers} setProviders={setProviders} />} />
         <Route path="/add-provider" element={<AddProvider addProvider={addProvider} />} />
       </Routes>
     </Router>

@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import ProviderCard from './ProviderCard';
 import CategoryCard from './CategoryCard';
 import Footer from './Footer';
+import EditProviderModal from './EditProviderModal';
 
-function HomePage( {providers}){
+function HomePage( {providers,setProviders}){
 
   
   const [searchTerm, setSearchTerm] = useState("");
+  const [editingProvider, setEditingProvider] = useState(null);
 
   const categories = [
     { id: 1, name: "Electrician", emoji: "⚡" },
@@ -21,6 +23,54 @@ function HomePage( {providers}){
   const handleCategoryClick = (categoryName) => {
     setSearchTerm(categoryName);
   };
+  // Delete provider
+const handleDelete = (id) => {
+  if (window.confirm('Are you sure you want to delete this provider?')) {
+    fetch(`http://localhost:5000/api/providers/${id}`, {
+      method: 'DELETE'
+    })
+      .then(response => response.json())
+      .then(() => {
+        // Remove from local state
+        setProviders(providers.filter(p => p.id !== id));
+        alert('Provider deleted successfully!');
+      })
+      .catch(error => {
+        console.error('Error deleting provider:', error);
+        alert('Failed to delete provider');
+      });
+  }
+};
+
+// Edit provider - open modal
+const handleEdit = (provider) => {
+  setEditingProvider(provider);
+};
+
+// Save edited provider
+const handleSaveEdit = (id, updatedData) => {
+  fetch(`http://localhost:5000/api/providers/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(updatedData)
+  })
+    .then(response => response.json())
+    .then(updatedProvider => {
+      // Update local state
+      setProviders(providers.map(p => 
+        p.id === id ? updatedProvider : p
+      ));
+      setEditingProvider(null); // Close modal
+      alert('Provider updated successfully!');
+    })
+    .catch(error => {
+      console.error('Error updating provider:', error);
+      alert('Failed to update provider');
+    });
+};
+
 
   const filteredProviders = providers.filter(provider => {
     const term = searchTerm.toLowerCase();
@@ -97,7 +147,12 @@ function HomePage( {providers}){
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {filteredProviders.length > 0 ? (
             filteredProviders.map(provider => (
-              <ProviderCard key={provider.id} provider={provider} />
+              <ProviderCard 
+                key={provider.id} 
+                provider={provider}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
             ))
           ) : (
             <div className="col-span-full text-center py-16">
@@ -111,7 +166,15 @@ function HomePage( {providers}){
         </div>
       </section>
       <Footer />
-
+      
+      {/* ADD THIS MODAL */}
+      {editingProvider && (
+        <EditProviderModal 
+          provider={editingProvider}
+          onClose={() => setEditingProvider(null)}
+          onSave={handleSaveEdit}
+        />
+      )}
     </div>
   );
 }

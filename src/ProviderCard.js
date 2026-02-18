@@ -1,4 +1,4 @@
-function ProviderCard({ provider }) {
+function ProviderCard({ provider, onEdit, onDelete }) {
   const stars = '⭐'.repeat(Math.floor(provider.rating));
   
   return (
@@ -23,9 +23,27 @@ function ProviderCard({ provider }) {
         
         <p className="text-green-600 font-bold mb-4">Price: {provider.priceRange}</p>
         
-        <button className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-lg transition">
-          📞 Contact
-        </button>
+        <div className="flex gap-2">
+          <button className="flex-1 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+            📞 Contact
+          </button>
+          
+          <button 
+            onClick={() => onEdit(provider)}
+            className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+            title="Edit provider"
+          >
+            ✏️
+          </button>
+          
+          <button 
+            onClick={() => onDelete(provider.id)}
+            className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition"
+            title="Delete provider"
+          >
+            🗑️
+          </button>
+        </div>
       </div>
     </div>
   );
